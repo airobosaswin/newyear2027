@@ -1,0 +1,56 @@
+#include <MCUFRIEND_kbv.h>
+MCUFRIEND_kbv tft;
+
+#define BLACK   0x0000
+#define WHITE   0xFFFF
+#define YELLOW  0xFFE0
+#define CYAN    0x07FF
+#define RED     0xF800
+#define GREEN   0x07E0
+#define MAGENTA 0xF81F
+#define ORANGE  0xFD20
+
+void show(const char *text, int x, int y, int size, uint16_t color) {
+  tft.setTextSize(size);
+  tft.setTextColor(color);
+  tft.setCursor(x, y);
+  tft.print(text);
+}
+
+void sparks(int x, int y, int r, uint16_t color) {
+  for (int angle = 0; angle < 360; angle += 30) {
+    float a = angle * DEG_TO_RAD;
+    tft.fillCircle(x + r * cos(a), y + r * sin(a), 2, color);
+  }
+}
+
+void fireworks(uint16_t leftColor, uint16_t rightColor) {
+  for (int r = 8; r <= 44; r += 9) {
+    sparks(60, 70, r, leftColor);
+    sparks(260, 70, r, rightColor);
+    delay(80);
+    sparks(60, 70, r, BLACK);
+    sparks(260, 70, r, BLACK);
+  }
+}
+
+void setup() {
+  Serial.begin(9600);
+  uint16_t id = tft.readID();
+  Serial.println(id, HEX);
+  tft.begin(id);
+  tft.setRotation(1);
+  tft.fillScreen(BLACK);
+
+  show("5", 130, 25, 12, YELLOW);
+  show("MORE DAYS LEFT!", 25, 135, 3, WHITE);
+  show("FOR NEW YEAR!", 43, 170, 3, CYAN);
+}
+
+void loop() {
+  show("2027", 124, 205, 3, RED);
+  fireworks(RED, GREEN);
+
+  show("2027", 124, 205, 3, BLACK);
+  fireworks(MAGENTA, ORANGE);
+}
